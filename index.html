@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Become</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --off-black: #141414;
+    --surface: #1c1c1c;
+    --surface2: #242424;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.18);
+    --white: #f5f5f0;
+    --white-dim: rgba(245,245,240,0.5);
+    --white-faint: rgba(245,245,240,0.18);
+    --accent: #f5a623;
+    --accent-dim: rgba(245,166,35,0.15);
+    --accent-border: rgba(245,166,35,0.4);
+    --danger: #e05252;
+    --success: #4caf7d;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    animation: fadeUp 0.45s ease both;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── SHARED COMPONENTS ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px 0;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    color: var(--white);
+  }
+  .logo span { color: var(--accent); }
+
+  .day-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 3px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+  }
+  .btn-primary:hover { background: #f7b84a; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--white-dim);
+    border: 0.5px solid var(--border-strong);
+  }
+  .btn-ghost:hover { color: var(--white); border-color: var(--white); }
+
+  .btn-text {
+    background: transparent;
+    color: var(--white-dim);
+    border: none;
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  .btn-text:hover { color: var(--white); }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 300;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+    outline: none;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent-border);
+  }
+  input[type="text"]::placeholder, textarea::placeholder {
+    color: var(--white-faint);
+  }
+
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── SCREEN: WELCOME ── */
+  #screen-welcome {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-welcome::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,166,35,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    pointer-events: none;
+  }
+  .welcome-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeIn 1s ease 0.2s both;
+  }
+  .welcome-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 12vw, 96px);
+    font-weight: 400;
+    line-height: 0.95;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+  .welcome-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .welcome-sub {
+    font-size: 15px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    max-width: 320px;
+    margin: 0 auto 48px;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+  .welcome-cta {
+    animation: fadeUp 0.8s ease 0.7s both;
+  }
+  .welcome-footer {
+    position: absolute;
+    bottom: 32px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--white-faint);
+    letter-spacing: 0.15em;
+  }
+
+  /* ── SCREEN: ONBOARDING ── */
+  #screen-onboard {
+    padding: 0;
+  }
+  .onboard-inner {
+    padding: 32px 28px;
+    flex: 1;
+  }
+  .onboard-step {
+    display: none;
+  }
+  .onboard-step.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  .step-counter {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--white-faint);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .step-q {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .step-hint {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+  .sentence-prefix {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--accent);
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* Layout picker */
+  .layout-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .layout-opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .layout-opt:hover { border-color: var(--border-strong); }
+  .layout-opt.selected {
+    border-color: var(--accent-border);
+    background: var(--accent-dim);
+  }
+  .layout-opt-icon {
+    width: 36px; height: 36px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+  .layout-opt-icon span {
+    display: block;
+    height: 1.5px;
+    background: var(--white-dim);
+    border-radius: 1px;
+  }
+  .layout-opt-icon span.accent { background: var(--accent); width: 60%; }
+  .layout-opt-text { flex: 1; }
+  .layout-opt-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .layout-opt-desc { font-size: 12px; color: var(--white-dim); }
+
+  /* Time window picker */
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .time-opt {
+    padding: 14px 12px;
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .time-opt:hover { border-color: var(--border-strong); }
+  .time-opt.selected {
+    border-color: var(--accent-border);
+    background: var(--accent-dim);
+  }
+  .time-opt-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .time-opt-range { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
+
+  /* ── SCREEN: HOME / DAILY ── */
+  #screen-home {
+    padding: 0;
+  }
+  .home-inner {
+    padding: 20px 28px 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .home-header {
+    margin-bottom: 28px;
+  }
+  .home-greeting {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .home-greeting em { font-style: italic; color: var(--accent); }
+  .home-date {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--white-faint);
+    letter-spacing: 0.12em;
+  }
+
+  /* State cards */
+  .state-card {
+    flex: 1;
+    border: 0.5px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .state-card-waiting {
+    border-color: var(--border);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 300px;
+  }
+  .waiting-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 0.5px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    animation: pulse 3s ease infinite;
+  }
+  .waiting-icon svg { opacity: 0.5; }
+  .waiting-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .waiting-sub {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.6;
+    max-width: 240px;
+    margin: 0 auto 24px;
+  }
+  .window-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+
+  /* Question flow */
+  .question-flow { display: none; flex-direction: column; flex: 1; }
+  .question-flow.active { display: flex; }
+
+  .q-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+  .q-pip {
+    flex: 1;
+    height: 2px;
+    background: var(--border-strong);
+    border-radius: 1px;
+    transition: background 0.3s;
+  }
+  .q-pip.done { background: var(--accent); }
+  .q-pip.active { background: var(--accent); opacity: 0.5; }
+
+  .q-number {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .q-text {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.3;
+    margin-bottom: 24px;
+    flex: 0 0 auto;
+  }
+  .q-notebook-prompt {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    flex: 0 0 auto;
+  }
+  .q-notebook-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .q-notebook-text {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.6;
+  }
+  .q-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Complete state */
+  .complete-card {
+    border-color: rgba(76,175,125,0.2);
+    background: rgba(76,175,125,0.04);
+  }
+  .complete-icon {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: rgba(76,175,125,0.12);
+    border: 0.5px solid rgba(76,175,125,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .complete-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .complete-sub {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .partner-status {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .partner-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse 2s ease infinite;
+  }
+  .partner-dot.waiting { background: var(--accent); }
+  .partner-dot.done { background: var(--success); animation: none; }
+  .partner-label { font-size: 13px; color: var(--white-dim); line-height: 1.5; }
+
+  /* ── SCREEN: PARTNER ── */
+  #screen-partner { padding: 0; }
+  .partner-inner {
+    padding: 20px 28px 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .partner-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .partner-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .partner-sub {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  /* Share panel — shown after completing daily questions */
+  .share-panel { margin-bottom: 24px; }
+  .share-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--white-faint);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .share-type-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .share-type-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 8px;
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--white-dim);
+    font-family: var(--font-body);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .share-type-btn:hover { border-color: var(--border-strong); color: var(--white); }
+  .share-type-btn.active {
+    border-color: var(--accent-border);
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .share-type-btn svg { opacity: 0.6; transition: opacity 0.2s; }
+  .share-type-btn.active svg { opacity: 1; }
+
+  .share-input-area { display: none; animation: fadeUp 0.3s ease both; }
+  .share-input-area.visible { display: block; }
+
+  .word-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--white-faint);
+    text-align: right;
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+  }
+  .word-count.near { color: var(--accent); }
+  .word-count.over { color: var(--danger); }
+
+  .voice-mock {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .voice-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .voice-btn:hover { background: rgba(245,166,35,0.25); }
+  .voice-btn.recording {
+    background: rgba(224,82,82,0.15);
+    border-color: rgba(224,82,82,0.4);
+    animation: pulse 1s ease infinite;
+  }
+  .voice-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--white-faint);
+    letter-spacing: 0.1em;
+  }
+  .voice-waveform {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    height: 24px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .voice-waveform.active { opacity: 1; }
+  .wave-bar {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: waveAnim 0.6s ease infinite;
+  }
+  @keyframes waveAnim {
+    0%,100% { height: 4px; }
+    50% { height: 20px; }
+  }
+
+  .photo-mock {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .photo-mock:hover { border-color: var(--border-strong); }
+  .photo-mock-icon { opacity: 0.4; }
+  .photo-mock-label { font-size: 13px; color: var(--white-dim); }
+  .photo-mock-sub { font-size: 11px; color: var(--white-faint); }
+  .photo-selected {
+    background: var(--surface);
+    border: 0.5px solid var(--accent-border);
+    border-radius: 3px;
+    padding: 14px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+  }
+  .photo-selected.visible { display: flex; }
+  .photo-thumb {
+    width: 48px; height: 48px;
+    border-radius: 3px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .photo-filename { font-size: 13px; color: var(--white-dim); flex: 1; }
+  .photo-remove { font-size: 12px; color: var(--white-faint); cursor: pointer; background: none; border: none; color: var(--white-faint); font-family: var(--font-body); }
+  .photo-remove:hover { color: var(--danger); }
+
+  /* Partner feed — what they shared with you */
+  .feed-section { margin-top: 8px; }
+  .feed-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 4px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+  .feed-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .feed-name { font-size: 13px; font-weight: 500; }
+  .feed-time {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--white-faint);
+    letter-spacing: 0.08em;
+  }
+  .feed-content {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 14px;
+    padding-left: 12px;
+    border-left: 1.5px solid var(--accent-border);
+  }
+  .feed-voice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border-radius: 3px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .feed-voice-play {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .feed-voice-info { flex: 1; }
+  .feed-voice-label { font-size: 12px; color: var(--white-dim); margin-bottom: 2px; }
+  .feed-voice-dur { font-family: var(--font-mono); font-size: 10px; color: var(--accent); letter-spacing: 0.08em; }
+
+  /* Encouragement reactions */
+  .encourage-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .encourage-btn {
+    padding: 7px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--white-dim);
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .encourage-btn:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim); }
+  .encourage-btn.sent { border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim); cursor: default; }
+
+  .encourage-reply {
+    margin-top: 10px;
+    display: none;
+    animation: fadeUp 0.3s ease both;
+  }
+  .encourage-reply.visible { display: block; }
+  .encourage-reply textarea { font-size: 13px; }
+
+  .no-share-yet {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--white-faint);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .skip-share {
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* ── SCREEN: MIRROR MOMENT ── */
+  #screen-mirror {
+    padding: 0;
+  }
+  .mirror-inner {
+    padding: 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .mirror-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .mirror-identity {
+    background: var(--surface);
+    border: 0.5px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .mirror-identity::before {
+    content: '"';
+    font-family: var(--font-display);
+    font-size: 80px;
+    color: var(--accent-border);
+    position: absolute;
+    top: -10px; left: 16px;
+    line-height: 1;
+  }
+  .mirror-quote {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.4;
+    font-style: italic;
+    padding-top: 20px;
+  }
+  .mirror-question {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.3;
+    margin-bottom: 28px;
+  }
+  .mirror-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .mirror-opt {
+    padding: 16px 20px;
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.2s;
+    text-align: left;
+    background: transparent;
+    color: var(--white);
+    font-family: var(--font-body);
+  }
+  .mirror-opt:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+  .mirror-opt.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .mirror-opt-sub { font-size: 12px; color: var(--white-dim); font-weight: 300; margin-top: 2px; display: block; }
+
+  /* ── GROWTH TERRITORIES ── */
+  .territories-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .territory-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--white-dim);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .territory-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--white);
+  }
+  .territory-chip.selected {
+    border-color: var(--accent-border);
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .territory-chip .t-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    flex-shrink: 0;
+    transition: opacity 0.18s;
+  }
+  .territory-chip.selected .t-dot { opacity: 1; }
+
+  .territory-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--white-faint);
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    transition: color 0.2s;
+  }
+  .territory-count.has-selection { color: var(--accent); }
+
+  .territory-section-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--white-faint);
+    text-transform: uppercase;
+    margin: 16px 0 8px;
+  }
+  .territory-section-label:first-child { margin-top: 0; }
+
+  /* ── NAV BAR ── */
+  .nav-bar {
+    display: flex;
+    border-top: 0.5px solid var(--border);
+    background: var(--off-black);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px;
+    cursor: pointer;
+    color: var(--white-faint);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    border: none;
+    background: transparent;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item svg { opacity: 0.5; transition: opacity 0.2s; }
+  .nav-item.active svg { opacity: 1; }
+
+  /* ── STREAK / STATS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--white);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* ── SCREEN: JOURNAL GUIDE ── */
+  #screen-journal {
+    padding: 0;
+  }
+  .journal-inner {
+    padding: 20px 28px 32px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .journal-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+  .journal-sub {
+    font-size: 13px;
+    color: var(--white-dim);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .guide-section {
+    margin-bottom: 24px;
+  }
+  .guide-section-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .guide-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 3px;
+    padding: 16px;
+    margin-bottom: 8px;
+  }
+  .guide-card-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .guide-card-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+  .guide-card-desc {
+    font-size: 13px;
+    color: var(--white-dim);
+    line-height: 1.6;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 0.5px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--white);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+  .screen-wrapper {
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen-wrapper">
+
+<!-- ── SCREEN: WELCOME ── -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-eyebrow">An infinite journey</div>
+  <div class="welcome-title">Be<em>come</em></div>
+  <p class="welcome-sub">Not about being perfect. This is about showing up even when it's hard.</p>
+  <div class="welcome-cta">
+    <button class="btn btn-primary" onclick="goTo('screen-onboard')">I'm ready</button>
+  </div>
+  <div class="welcome-footer">YOUR GROWTH · YOUR NOTEBOOK · YOUR TRUTH</div>
+</div>
+
+<!-- ── SCREEN: ONBOARDING ── -->
+<div class="screen" id="screen-onboard">
+  <div class="progress-bar">
+    <div class="progress-fill" id="ob-progress" style="width:0%"></div>
+  </div>
+  <div class="topbar">
+    <div class="logo">Be<span>come</span></div>
+    <button class="btn-text" onclick="skipOnboard()">Skip</button>
+  </div>
+  <div class="onboard-inner">
+
+    <!-- Step 1: Who you are now -->
+    <div class="onboard-step active" id="ob-step-1">
+      <div class="step-counter">Step 1 of 4 — Identity foundation</div>
+      <div class="step-q">Who are you right now?</div>
+      <p class="step-hint">Be honest. This isn't a performance. No one sees this but you.</p>
+      <div class="sentence-prefix">Right now, I am someone who...</div>
+      <textarea id="ob-now" rows="3" placeholder="e.g. struggles to stay consistent, wants to be a better parent, puts others before myself..."></textarea>
+      <br><br>
+      <button class="btn btn-primary" style="width:100%" onclick="obNext(1)">Continue</button>
+    </div>
+
+    <!-- Step 2: Who you're becoming -->
+    <div class="onboard-step" id="ob-step-2">
+      <div class="step-counter">Step 2 of 4 — Your north star</div>
+      <div class="step-q">Who are you <em style="font-style:italic">becoming?</em></div>
+      <p class="step-hint">Not a goal. An identity. The person who already exists on the other side of your consistency.</p>
+      <div class="sentence-prefix">I am becoming someone who...</div>
+      <textarea id="ob-becoming" rows="3" placeholder="e.g. shows up every day, leads with calm, my kids are proud of..."></textarea>
+      <br><br>
+      <button class="btn btn-primary" style="width:100%" onclick="obNext(2)">Continue</button>
+    </div>
+
+    <!-- Step 3: Growth territories -->
+    <div class="onboard-step" id="ob-step-3">
+      <div class="step-counter">Step 3 of 5 — Your growth territories</div>
+      <div class="step-q">Where are you trying to grow?</div>
+      <p class="step-hint">Pick 3 to 5. These help us find the right partner for you and keep your journey grounded in what actually matters to you.</p>
+      <div class="territory-count" id="territory-count">0 of 5 selected</div>
+
+      <div style="max-height:340px;overflow-y:auto;padding-right:4px">
+        <div class="territory-section-label">Self</div>
+        <div class="territories-grid" id="grid-self">
+          <button class="territory-chip" onclick="toggleTerritory(this,'mental-strength')"><span class="t-dot"></span>Mental strength</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'discipline')"><span class="t-dot"></span>Discipline</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'health-body')"><span class="t-dot"></span>Health &amp; body</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'sobriety')"><span class="t-dot"></span>Sobriety &amp; recovery</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'confidence')"><span class="t-dot"></span>Confidence</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'emotional-health')"><span class="t-dot"></span>Emotional health</button>
+        </div>
+
+        <div class="territory-section-label">Relationships</div>
+        <div class="territories-grid">
+          <button class="territory-chip" onclick="toggleTerritory(this,'parenting')"><span class="t-dot"></span>Parenting</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'marriage')"><span class="t-dot"></span>Marriage &amp; partnership</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'family')"><span class="t-dot"></span>Family</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'friendship')"><span class="t-dot"></span>Friendship</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'community')"><span class="t-dot"></span>Community &amp; service</button>
+        </div>
+
+        <div class="territory-section-label">Purpose</div>
+        <div class="territories-grid">
+          <button class="territory-chip" onclick="toggleTerritory(this,'career')"><span class="t-dot"></span>Career &amp; work</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'purpose')"><span class="t-dot"></span>Finding purpose</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'leadership')"><span class="t-dot"></span>Leadership</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'creativity')"><span class="t-dot"></span>Creativity</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'learning')"><span class="t-dot"></span>Learning &amp; growth</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'entrepreneurship')"><span class="t-dot"></span>Entrepreneurship</button>
+        </div>
+
+        <div class="territory-section-label">Foundation</div>
+        <div class="territories-grid">
+          <button class="territory-chip" onclick="toggleTerritory(this,'finances')"><span class="t-dot"></span>Finances &amp; freedom</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'faith')"><span class="t-dot"></span>Faith &amp; spirituality</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'gratitude')"><span class="t-dot"></span>Gratitude</button>
+          <button class="territory-chip" onclick="toggleTerritory(this,'resilience')"><span class="t-dot"></span>Resilience</button>
+        </div>
+      </div>
+
+      <br>
+      <button class="btn btn-primary" style="width:100%" onclick="obNext(3)">Continue</button>
+      <button class="btn-text" style="width:100%;margin-top:6px;text-align:center" onclick="obNext(3)">Skip for now</button>
+    </div>
+
+    <!-- Step 4: Notebook setup -->
+    <div class="onboard-step" id="ob-step-4">
+      <div class="step-counter">Step 4 of 5 — Your notebook</div>
+      <div class="step-q">Set up your physical journal</div>
+      <p class="step-hint">Your answers live in your notebook — not on any server. Pick a layout and set it up right now before moving on.</p>
+      <div class="layout-options">
+        <div class="layout-opt selected" id="layout-simple" onclick="selectLayout('simple')">
+          <div class="layout-opt-icon">
+            <span class="accent"></span>
+            <span></span><span></span>
+          </div>
+          <div class="layout-opt-text">
+            <div class="layout-opt-name">Simple daily</div>
+            <div class="layout-opt-desc">One page per day. Date + day number top-right. W / D / I in the margin.</div>
+          </div>
+        </div>
+        <div class="layout-opt" id="layout-tabbed" onclick="selectLayout('tabbed')">
+          <div class="layout-opt-icon">
+            <span class="accent"></span>
+            <span></span>
+            <span class="accent" style="width:40%"></span>
+          </div>
+          <div class="layout-opt-text">
+            <div class="layout-opt-name">Tabbed zones</div>
+            <div class="layout-opt-desc">70% daily / 20% weekly / 10% monthly. Dividers separate each zone.</div>
+          </div>
+        </div>
+        <div class="layout-opt" id="layout-indexed" onclick="selectLayout('indexed')">
+          <div class="layout-opt-icon">
+            <span></span>
+            <span class="accent" style="width:30%"></span>
+            <span></span>
+          </div>
+          <div class="layout-opt-text">
+            <div class="layout-opt-name">Indexed</div>
+            <div class="layout-opt-desc">Number every page. Build a table of contents as you go. For those who like to look back.</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="obNext(4)">My notebook is ready</button>
+    </div>
+
+    <!-- Step 5: Time window -->
+    <div class="onboard-step" id="ob-step-5">
+      <div class="step-counter">Step 5 of 5 — Your daily window</div>
+      <div class="step-q">When should we check in?</div>
+      <p class="step-hint">The notification fires at a random moment inside your window. The unpredictability creates honest answers.</p>
+      <div class="time-grid">
+        <div class="time-opt" id="time-morning" onclick="selectTime('morning')">
+          <div class="time-opt-name">Morning</div>
+          <div class="time-opt-range">6 – 9 AM</div>
+        </div>
+        <div class="time-opt" id="time-midday" onclick="selectTime('midday')">
+          <div class="time-opt-name">Midday</div>
+          <div class="time-opt-range">11 AM – 1 PM</div>
+        </div>
+        <div class="time-opt selected" id="time-evening" onclick="selectTime('evening')">
+          <div class="time-opt-name">Evening</div>
+          <div class="time-opt-range">7 – 9 PM</div>
+        </div>
+        <div class="time-opt" id="time-night" onclick="selectTime('night')">
+          <div class="time-opt-name">Night</div>
+          <div class="time-opt-range">9 – 11 PM</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="finishOnboard()">Start my journey</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCREEN: HOME ── -->
+<div class="screen" id="screen-home">
+  <div class="topbar">
+    <div class="logo">Be<span>come</span></div>
+    <div class="day-badge" id="home-day-badge">DAY 1</div>
+  </div>
+  <div class="home-inner">
+    <div class="home-header">
+      <div class="home-greeting" id="home-greeting">Keep <em>showing up.</em></div>
+      <div class="home-date" id="home-date"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-days">14</div>
+        <div class="stat-label">Days in</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-week">5<span style="font-size:14px">/7</span></div>
+        <div class="stat-label">This week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-lifetime">86<span style="font-size:16px">%</span></div>
+        <div class="stat-label">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-partner" style="font-size:13px;padding-top:7px;letter-spacing:0.02em">Active</div>
+        <div class="stat-label">Partner</div>
+      </div>
+    </div>
+
+    <!-- Waiting state -->
+    <div class="state-card state-card-waiting" id="state-waiting">
+      <div class="waiting-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+        </svg>
+      </div>
+      <div class="window-pill" id="window-pill">EVENING WINDOW · 7–9 PM</div>
+      <div class="waiting-title">Your window is coming</div>
+      <p class="waiting-sub">When the notification arrives, it's time to reflect. Your notebook is waiting.</p>
+      <button class="btn btn-ghost" onclick="simulateNotification()" style="font-size:12px">
+        Simulate today's check-in →
+      </button>
+    </div>
+
+    <!-- Question flow -->
+    <div class="question-flow" id="q-flow">
+      <div id="q-content"></div>
+      <div class="q-actions" id="q-actions"></div>
+    </div>
+
+    <!-- Complete state -->
+    <div class="state-card complete-card" id="state-complete" style="display:none">
+      <div class="complete-icon">
+        <svg width="20" height="20" fill="none" stroke="#4caf7d" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <div class="complete-title">You showed up.</div>
+      <p class="complete-sub">That's all it ever takes. One more day of becoming who you said you'd be.</p>
+      <div class="partner-status">
+        <div class="partner-dot waiting" id="partner-dot"></div>
+        <div class="partner-label" id="partner-label">Share a glimpse with your partner — or just let them know you showed up.</div>
+      </div>
+      <button class="btn btn-primary" onclick="navTo('screen-partner','nav-partner')" style="font-size:13px;width:100%;margin-top:4px">
+        Go to partner →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCREEN: PARTNER ── -->
+<div class="screen" id="screen-partner">
+  <div class="topbar">
+    <div class="logo">Be<span>come</span></div>
+    <div class="day-badge" id="partner-day-badge">DAY 14</div>
+  </div>
+  <div class="partner-inner">
+
+    <!-- MY SHARE SECTION -->
+    <div id="my-share-section">
+      <div class="partner-eyebrow">Share with your partner</div>
+      <div class="partner-title" style="margin-bottom:6px">Give them a glimpse.</div>
+      <p class="partner-sub">Your answers stay private — always. But you can choose to share a small moment from your day. A voice note, a photo, or up to 100 words. Entirely optional.</p>
+
+      <div class="share-panel">
+        <div class="share-label">How do you want to share?</div>
+        <div class="share-type-row">
+          <button class="share-type-btn" id="stype-text" onclick="setShareType('text')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Words
+          </button>
+          <button class="share-type-btn" id="stype-voice" onclick="setShareType('voice')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+            Voice
+          </button>
+          <button class="share-type-btn" id="stype-photo" onclick="setShareType('photo')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Photo
+          </button>
+          <button class="share-type-btn active" id="stype-skip" onclick="setShareType('skip')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            Not today
+          </button>
+        </div>
+
+        <!-- Text input -->
+        <div class="share-input-area" id="share-text-area">
+          <textarea id="share-text-input" rows="4" placeholder="Something from your day — a win, a struggle, a moment that mattered. Up to 100 words." oninput="countWords(this)"></textarea>
+          <div class="word-count" id="word-count">0 / 100 words</div>
+        </div>
+
+        <!-- Voice input -->
+        <div class="share-input-area" id="share-voice-area">
+          <div class="voice-mock">
+            <div class="voice-waveform" id="voice-waveform">
+              <div class="wave-bar" style="animation-delay:0s"></div>
+              <div class="wave-bar" style="animation-delay:0.1s"></div>
+              <div class="wave-bar" style="animation-delay:0.2s"></div>
+              <div class="wave-bar" style="animation-delay:0.3s"></div>
+              <div class="wave-bar" style="animation-delay:0.15s"></div>
+              <div class="wave-bar" style="animation-delay:0.25s"></div>
+              <div class="wave-bar" style="animation-delay:0.05s"></div>
+            </div>
+            <button class="voice-btn" id="voice-record-btn" onclick="toggleRecording()">
+              <svg width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+            </button>
+            <div class="voice-status" id="voice-status">Tap to record</div>
+          </div>
+        </div>
+
+        <!-- Photo input -->
+        <div class="share-input-area" id="share-photo-area">
+          <div class="photo-mock" onclick="mockPhotoSelect()" id="photo-drop">
+            <div class="photo-mock-icon">
+              <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div class="photo-mock-label">Tap to choose a photo</div>
+            <div class="photo-mock-sub">A moment from your day — no filters needed</div>
+          </div>
+          <div class="photo-selected" id="photo-selected">
+            <div class="photo-thumb">
+              <svg width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <div class="photo-filename">moment-today.jpg</div>
+            <button class="photo-remove" onclick="removePhoto()">Remove</button>
+          </div>
+        </div>
+
+        <!-- Skip message -->
+        <div class="share-input-area visible" id="share-skip-area">
+          <p style="font-size:13px;color:var(--white-faint);line-height:1.7;text-align:center;padding:16px 0">
+            That's okay. Your partner knows you showed up today.<br>Tomorrow is another chance to share.
+          </p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="sendShare()">
+        <span id="send-share-label">Done for today</span>
+      </button>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="divider" id="partner-divider" style="display:none"></div>
+
+    <!-- PARTNER'S SHARE FEED -->
+    <div class="feed-section" id="partner-feed" style="display:none">
+      <div class="share-label" style="margin-bottom:14px">From Alex today</div>
+
+      <!-- Simulated partner text share -->
+      <div class="feed-card" id="feed-card-text">
+        <div class="feed-meta">
+          <div class="feed-name">Alex M.</div>
+          <div class="feed-time">DAY 14 · 8:23 PM</div>
+        </div>
+        <div class="feed-content">
+          "Rough day at work but made it to the gym anyway. That felt like a win. Still struggling with being patient at home — it's the thing I keep writing about and I'm not sure it's changing fast enough."
+        </div>
+        <div class="encourage-row" id="encourage-row-text">
+          <button class="encourage-btn" onclick="sendEncouragement(this,'text','seen')">I see you</button>
+          <button class="encourage-btn" onclick="sendEncouragement(this,'text','proud')">Proud of you</button>
+          <button class="encourage-btn" onclick="sendEncouragement(this,'text','keep')">Keep going</button>
+          <button class="encourage-btn" onclick="showEncourageReply('text')">Reply →</button>
+        </div>
+        <div class="encourage-reply" id="encourage-reply-text">
+          <textarea rows="2" placeholder="A few words back... (voice note available in full app)" style="margin-top:10px;font-size:13px"></textarea>
+          <button class="btn btn-ghost" style="font-size:12px;margin-top:8px;padding:10px 16px" onclick="sendReply('text')">Send</button>
+        </div>
+      </div>
+
+      <!-- Simulated partner voice share (shown when partner tab shows voice) -->
+      <div class="feed-card" id="feed-card-voice" style="display:none">
+        <div class="feed-meta">
+          <div class="feed-name">Alex M.</div>
+          <div class="feed-time">DAY 14 · 8:41 PM</div>
+        </div>
+        <div class="feed-voice" onclick="mockPlayVoice()">
+          <div class="feed-voice-play">
+            <svg width="12" height="14" fill="var(--accent)" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg>
+          </div>
+          <div class="feed-voice-info">
+            <div class="feed-voice-label">Voice note</div>
+            <div class="feed-voice-dur" id="voice-play-dur">0:23</div>
+          </div>
+        </div>
+        <div class="encourage-row">
+          <button class="encourage-btn" onclick="sendEncouragement(this,'voice','seen')">I see you</button>
+          <button class="encourage-btn" onclick="sendEncouragement(this,'voice','proud')">Proud of you</button>
+          <button class="encourage-btn" onclick="sendEncouragement(this,'voice','keep')">Keep going</button>
+          <button class="encourage-btn" onclick="showEncourageReply('voice')">Reply →</button>
+        </div>
+        <div class="encourage-reply" id="encourage-reply-voice">
+          <textarea rows="2" placeholder="A few words back..." style="margin-top:10px;font-size:13px"></textarea>
+          <button class="btn btn-ghost" style="font-size:12px;margin-top:8px;padding:10px 16px" onclick="sendReply('voice')">Send</button>
+        </div>
+      </div>
+
+      <!-- No share yet state -->
+      <div class="no-share-yet" id="no-share-yet" style="display:none">
+        <p>Alex hasn't shared yet today.<br>Check back later — they're still in their window.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCREEN: MIRROR MOMENT ── -->
+<div class="screen" id="screen-mirror">
+  <div class="topbar">
+    <div class="logo">Be<span>come</span></div>
+    <div class="day-badge">WEEK 2</div>
+  </div>
+  <div class="mirror-inner">
+    <div class="mirror-eyebrow">Mirror moment — weekly</div>
+    <div class="mirror-question">You said you were becoming someone who...</div>
+    <div class="mirror-identity">
+      <div class="mirror-quote" id="mirror-quote">shows up every day, faces things head on, my kids are proud of</div>
+    </div>
+    <div class="mirror-question" style="font-size:18px; margin-bottom:20px">Is this still true?</div>
+    <div class="mirror-options">
+      <button class="mirror-opt" onclick="selectMirror(this, 'yes')">
+        Yes — I'm living it
+        <span class="mirror-opt-sub">Keep going. This is who you are.</span>
+      </button>
+      <button class="mirror-opt" onclick="selectMirror(this, 'becoming')">
+        Still becoming it
+        <span class="mirror-opt-sub">That's the whole point. Keep showing up.</span>
+      </button>
+      <button class="mirror-opt" onclick="selectMirror(this, 'rewrite')">
+        I want to rewrite it
+        <span class="mirror-opt-sub">You've grown. It's okay to update the vision.</span>
+      </button>
+    </div>
+    <div id="mirror-response" style="display:none; padding:16px; border:0.5px solid var(--border); border-radius:3px; font-size:14px; color:var(--white-dim); line-height:1.7; animation: fadeUp 0.3s ease both;"></div>
+  </div>
+</div>
+
+<!-- ── SCREEN: JOURNAL GUIDE ── -->
+<div class="screen" id="screen-journal">
+  <div class="topbar">
+    <div class="logo">Be<span>come</span></div>
+  </div>
+  <div class="journal-inner">
+    <div class="journal-title">Your notebook guide</div>
+    <p class="journal-sub">The notebook is your real database. Here's how to make it work for you.</p>
+
+    <div class="guide-section">
+      <div class="guide-section-title">Finding past entries</div>
+      <div class="guide-card">
+        <div class="guide-card-title">Day number system <span class="guide-card-tag">all layouts</span></div>
+        <div class="guide-card-desc">The app always shows your day number. Write it top-right of every page. "Day 23" is faster to find than any date.</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title">Edge color coding <span class="guide-card-tag">quick find</span></div>
+        <div class="guide-card-desc">Yellow highlighter stripe = daily. Blue = weekly. Green = monthly. One glance locates any review from the side of the book.</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title">Margin shorthand <span class="guide-card-tag">daily</span></div>
+        <div class="guide-card-desc">Write W / D / I in the margin beside each answer. Scanning a month of entries takes 30 seconds.</div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">Weekly reflection (every 7 days)</div>
+      <div class="guide-card">
+        <div class="guide-card-title">The one question</div>
+        <div class="guide-card-desc">What pattern showed up in my choices this week that I want to name out loud? Write it at the top of a blue-edged page.</div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">Monthly review (every 30 days)</div>
+      <div class="guide-card">
+        <div class="guide-card-title">Re-read your identity sentences</div>
+        <div class="guide-card-desc">Flip to your onboarding page. Read "I am becoming someone who..." out loud. Then write: who is that person compared to who I am today?</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title">Mirror Moment unlocks in the app</div>
+        <div class="guide-card-desc">Once a week, the app asks if your identity sentence is still true. You can confirm, continue, or rewrite it as you grow.</div>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <div class="guide-section-title">What data lives where</div>
+      <div class="guide-card">
+        <div class="guide-card-title">On your device only</div>
+        <div class="guide-card-desc">Your identity sentences, time window preference, day count. Never sent to any server.</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title">On servers (anonymous, 48hr max)</div>
+        <div class="guide-card-desc">Only "partner completed today" — a single bit with no content, no name. Deleted automatically.</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title" style="color:var(--accent)">Never stored anywhere</div>
+        <div class="guide-card-desc">Your answers to the three questions. Everything you write. That stays in your notebook, forever yours.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── NAV ── -->
+<nav class="nav-bar" id="main-nav" style="display:none">
+  <button class="nav-item active" id="nav-home" onclick="navTo('screen-home','nav-home')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg>
+    Today
+  </button>
+  <button class="nav-item" id="nav-partner" onclick="navTo('screen-partner','nav-partner')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    Partner
+  </button>
+  <button class="nav-item" id="nav-mirror" onclick="navTo('screen-mirror','nav-mirror')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6" ry="9"/><path d="M12 3v18M3 12h18"/></svg>
+    Mirror
+  </button>
+  <button class="nav-item" id="nav-journal" onclick="navTo('screen-journal','nav-journal')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    Notebook
+  </button>
+</nav>
+
+</div><!-- end screen-wrapper -->
+
+<script>
+const state = {
+  obNow: '',
+  obBecoming: '',
+  obTerritories: [],
+  obLayout: 'simple',
+  obTime: 'evening',
+  currentQ: 0,
+  todayDone: false,
+  partnerReleased: false,
+  dayNumber: 14,
+  shownUp: 12,
+  weekShownUp: 5,
+};
+
+function updateStats() {
+  document.getElementById('stat-days').textContent = state.dayNumber;
+  document.getElementById('stat-week').innerHTML = state.weekShownUp + '<span style="font-size:14px">/7</span>';
+  const pct = state.dayNumber > 0 ? Math.round(state.shownUp / state.dayNumber * 100) : 0;
+  document.getElementById('stat-lifetime').innerHTML = pct + '<span style="font-size:16px">%</span>';
+}
+
+const questions = [
+  {
+    number: 'Question 01',
+    text: 'What went well today?',
+    notebook: 'Open your notebook to today\'s page and answer honestly. Take your time.'
+  },
+  {
+    number: 'Question 02',
+    text: 'What didn\'t go well today?',
+    notebook: 'No judgment — just truth. This is how you learn what to change.'
+  },
+  {
+    number: 'Question 03',
+    text: 'What can you do to improve?',
+    notebook: 'One specific action, small enough to actually do.'
+  }
+];
+
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  const showNav = !['screen-welcome','screen-onboard'].includes(screenId);
+  document.getElementById('main-nav').style.display = showNav ? 'flex' : 'none';
+}
+
+function navTo(screenId, navId) {
+  goTo(screenId);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(navId).classList.add('active');
+}
+
+function goToHome() {
+  navTo('screen-home','nav-home');
+}
+
+// ONBOARDING
+let obStep = 1;
+const OB_TOTAL = 5;
+
+function obNext(step) {
+  if (step === 1) {
+    const val = document.getElementById('ob-now').value.trim();
+    if (!val) { showToast('Tell us who you are right now'); return; }
+    state.obNow = val;
+  }
+  if (step === 2) {
+    const val = document.getElementById('ob-becoming').value.trim();
+    if (!val) { showToast('Tell us who you\'re becoming'); return; }
+    state.obBecoming = val;
+    document.getElementById('mirror-quote').textContent = val;
+  }
+  // step 3 = territories — no validation, skip is allowed
+  obStep = step + 1;
+  document.querySelectorAll('.onboard-step').forEach(s => s.classList.remove('active'));
+  const nextEl = document.getElementById('ob-step-' + obStep);
+  if (nextEl) {
+    nextEl.classList.add('active');
+    document.getElementById('ob-progress').style.width = ((obStep - 1) / OB_TOTAL * 100) + '%';
+  } else {
+    finishOnboard();
+  }
+}
+
+// TERRITORY SELECTION
+function toggleTerritory(btn, id) {
+  const maxSel = 5;
+  const isSelected = btn.classList.contains('selected');
+  if (!isSelected && state.obTerritories.length >= maxSel) {
+    showToast('Pick up to 5 territories');
+    return;
+  }
+  btn.classList.toggle('selected');
+  if (isSelected) {
+    state.obTerritories = state.obTerritories.filter(t => t !== id);
+  } else {
+    state.obTerritories.push(id);
+  }
+  const count = state.obTerritories.length;
+  const el = document.getElementById('territory-count');
+  el.textContent = count === 0
+    ? '0 of 5 selected — pick at least 1'
+    : count + ' of 5 selected' + (count === maxSel ? ' — that\'s your five' : '');
+  el.className = 'territory-count' + (count > 0 ? ' has-selection' : '');
+}
+
+function selectLayout(l) {
+  state.obLayout = l;
+  document.querySelectorAll('.layout-opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('layout-' + l).classList.add('selected');
+}
+
+function selectTime(t) {
+  state.obTime = t;
+  document.querySelectorAll('.time-opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('time-' + t).classList.add('selected');
+}
+
+function skipOnboard() {
+  finishOnboard();
+}
+
+function finishOnboard() {
+  const now = new Date();
+  document.getElementById('home-date').textContent =
+    now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
+  document.getElementById('home-day-badge').textContent = 'DAY ' + state.dayNumber;
+  const timeLabels = { morning:'MORNING · 6–9 AM', midday:'MIDDAY · 11 AM–1 PM', evening:'EVENING · 7–9 PM', night:'NIGHT · 9–11 PM' };
+  document.getElementById('window-pill').textContent = timeLabels[state.obTime] || 'EVENING · 7–9 PM';
+  if (state.obBecoming) document.getElementById('mirror-quote').textContent = state.obBecoming;
+  updateStats();
+  goTo('screen-home');
+  document.getElementById('main-nav').style.display = 'flex';
+  showToast('Welcome. Day ' + state.dayNumber + ' starts now.');
+}
+
+// DAILY QUESTIONS
+function simulateNotification() {
+  document.getElementById('state-waiting').style.display = 'none';
+  const qFlow = document.getElementById('q-flow');
+  qFlow.classList.add('active');
+  state.currentQ = 0;
+  renderQuestion(0);
+}
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+
+  document.getElementById('q-content').innerHTML = `
+    <div class="q-number">${q.number}</div>
+    <div class="q-text">${q.text}</div>
+    <div class="q-notebook-prompt">
+      <div class="q-notebook-label">Open your notebook</div>
+      <div class="q-notebook-text">${q.notebook}</div>
+    </div>
+  `;
+
+  const isLast = idx === questions.length - 1;
+  document.getElementById('q-actions').innerHTML = `
+    <div class="q-progress">
+      <div class="q-pip ${idx > 0 ? 'done' : 'active'}" id="pip-1"></div>
+      <div class="q-pip ${idx > 1 ? 'done' : idx === 1 ? 'active' : ''}" id="pip-2"></div>
+      <div class="q-pip ${idx > 2 ? 'done' : idx === 2 ? 'active' : ''}" id="pip-3"></div>
+    </div>
+    <button class="btn btn-primary" onclick="nextQuestion(${idx})">
+      ${isLast ? 'I\'ve written my answer' : 'Written it — next →'}
+    </button>
+    ${idx > 0 ? '' : '<button class="btn btn-text" onclick="skipQuestion()">Not today — skip</button>'}
+  `;
+}
+
+function nextQuestion(current) {
+  if (current < questions.length - 1) {
+    state.currentQ = current + 1;
+    document.getElementById('q-content').style.animation = 'none';
+    setTimeout(() => {
+      document.getElementById('q-content').style.animation = '';
+      renderQuestion(state.currentQ);
+    }, 50);
+  } else {
+    completeDay();
+  }
+}
+
+function skipQuestion() {
+  document.getElementById('q-flow').classList.remove('active');
+  document.getElementById('state-waiting').style.display = 'flex';
+  showToast('Come back when you\'re ready.');
+}
+
+function completeDay() {
+  state.todayDone = true;
+  state.shownUp++;
+  state.weekShownUp = Math.min(7, state.weekShownUp + 1);
+  document.getElementById('q-flow').classList.remove('active');
+  document.getElementById('state-waiting').style.display = 'none';
+  const complete = document.getElementById('state-complete');
+  complete.style.display = 'flex';
+  complete.style.flexDirection = 'column';
+  updateStats();
+  showToast('Day ' + state.dayNumber + ' complete.');
+}
+
+// PARTNER SHARE
+let shareType = 'skip';
+let isRecording = false;
+let recordTimer = null;
+let recordSeconds = 0;
+let shareReady = false;
+
+function setShareType(type) {
+  shareType = type;
+  document.querySelectorAll('.share-type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('stype-' + type).classList.add('active');
+  ['text','voice','photo','skip'].forEach(t => {
+    const el = document.getElementById('share-' + t + '-area');
+    if (el) el.classList.toggle('visible', t === type);
+  });
+  const label = document.getElementById('send-share-label');
+  label.textContent = type === 'skip' ? 'Done for today' : 'Send to partner';
+  if (type !== 'voice' && isRecording) stopRecording();
+}
+
+function countWords(el) {
+  const words = el.value.trim() === '' ? 0 : el.value.trim().split(/\s+/).length;
+  const wc = document.getElementById('word-count');
+  wc.textContent = words + ' / 100 words';
+  wc.className = 'word-count' + (words > 90 && words <= 100 ? ' near' : words > 100 ? ' over' : '');
+  if (words > 100) {
+    const trimmed = el.value.trim().split(/\s+/).slice(0, 100).join(' ');
+    el.value = trimmed;
+  }
+}
+
+function toggleRecording() {
+  if (isRecording) { stopRecording(); return; }
+  isRecording = true;
+  recordSeconds = 0;
+  document.getElementById('voice-record-btn').classList.add('recording');
+  document.getElementById('voice-waveform').classList.add('active');
+  document.getElementById('voice-status').textContent = 'Recording... 0:00';
+  recordTimer = setInterval(() => {
+    recordSeconds++;
+    const m = Math.floor(recordSeconds / 60);
+    const s = String(recordSeconds % 60).padStart(2,'0');
+    document.getElementById('voice-status').textContent = 'Recording... ' + m + ':' + s;
+    if (recordSeconds >= 60) stopRecording();
+  }, 1000);
+}
+
+function stopRecording() {
+  isRecording = false;
+  clearInterval(recordTimer);
+  document.getElementById('voice-record-btn').classList.remove('recording');
+  document.getElementById('voice-waveform').classList.remove('active');
+  const m = Math.floor(recordSeconds / 60);
+  const s = String(recordSeconds % 60).padStart(2,'0');
+  document.getElementById('voice-status').textContent = 'Recorded ' + m + ':' + s + ' — tap to re-record';
+  shareReady = true;
+}
+
+function mockPhotoSelect() {
+  document.getElementById('photo-drop').style.display = 'none';
+  document.getElementById('photo-selected').classList.add('visible');
+  shareReady = true;
+}
+
+function removePhoto() {
+  document.getElementById('photo-drop').style.display = 'flex';
+  document.getElementById('photo-selected').classList.remove('visible');
+  shareReady = false;
+}
+
+function sendShare() {
+  if (shareType === 'text') {
+    const words = document.getElementById('share-text-input').value.trim().split(/\s+/).filter(Boolean).length;
+    if (words === 0) { showToast('Write something first, or choose "Not today"'); return; }
+  }
+  if (shareType === 'voice' && recordSeconds === 0) {
+    showToast('Record a voice note first, or choose "Not today"'); return;
+  }
+
+  // Show partner's feed
+  document.getElementById('my-share-section').style.display = 'none';
+  document.getElementById('partner-divider').style.display = 'block';
+  document.getElementById('partner-feed').style.display = 'block';
+
+  // Show correct feed card based on share type
+  const showVoice = shareType === 'voice';
+  document.getElementById('feed-card-text').style.display = showVoice ? 'none' : 'block';
+  document.getElementById('feed-card-voice').style.display = showVoice ? 'block' : 'none';
+
+  const msgs = {
+    text: 'Shared. Alex will see your words.',
+    voice: 'Voice note sent to Alex.',
+    photo: 'Photo shared with Alex.',
+    skip: 'Alex knows you showed up today.'
+  };
+  showToast(msgs[shareType] || 'Done.');
+
+  // Update home partner status
+  document.getElementById('partner-dot').classList.remove('waiting');
+  document.getElementById('partner-dot').classList.add('done');
+  document.getElementById('partner-label').textContent = 'You connected with Alex today. Keep going together.';
+  document.getElementById('partner-day-badge').textContent = 'DAY ' + state.dayNumber;
+}
+
+function sendEncouragement(btn, feedId, type) {
+  document.querySelectorAll('#feed-card-' + feedId + ' .encourage-btn').forEach(b => {
+    if (b.textContent !== 'Reply →') b.classList.remove('sent');
+  });
+  btn.classList.add('sent');
+  const msgs = { seen: 'Alex knows you see them.', proud: 'Sent. That matters.', keep: 'Encouragement sent.' };
+  showToast(msgs[type] || 'Sent.');
+}
+
+function showEncourageReply(feedId) {
+  const el = document.getElementById('encourage-reply-' + feedId);
+  el.classList.toggle('visible');
+}
+
+function sendReply(feedId) {
+  const ta = document.querySelector('#encourage-reply-' + feedId + ' textarea');
+  if (!ta.value.trim()) { showToast('Write something first'); return; }
+  showToast('Sent to Alex.');
+  ta.value = '';
+  document.getElementById('encourage-reply-' + feedId).classList.remove('visible');
+}
+
+let voicePlaying = false;
+function mockPlayVoice() {
+  if (voicePlaying) return;
+  voicePlaying = true;
+  const dur = document.getElementById('voice-play-dur');
+  let t = 23;
+  dur.textContent = '0:' + String(t).padStart(2,'0');
+  const iv = setInterval(() => {
+    t--;
+    dur.textContent = '0:' + String(t).padStart(2,'0');
+    if (t <= 0) { clearInterval(iv); dur.textContent = '0:23'; voicePlaying = false; }
+  }, 1000);
+}
+
+// MIRROR
+function selectMirror(el, choice) {
+  document.querySelectorAll('.mirror-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const responses = {
+    yes: 'That identity is real. You\'ve earned the right to say it. Keep living it — one day at a time.',
+    becoming: 'Becoming is not a failure state. It\'s the whole game. Every day you show up, you close the gap. Keep going.',
+    rewrite: 'Growth means the vision grows too. Update your identity sentence. The journey doesn\'t restart — it deepens.'
+  };
+  const resp = document.getElementById('mirror-response');
+  resp.textContent = responses[choice];
+  resp.style.display = 'block';
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── LAUNCH LOGIC ──
+// Uses localStorage to simulate "has this device onboarded before?"
+(function launch() {
+  const onboarded   = localStorage.getItem('become_onboarded');
+  const savedDay    = parseInt(localStorage.getItem('become_day') || '1');
+  const savedShown  = parseInt(localStorage.getItem('become_shown') || '0');
+  const savedBecoming = localStorage.getItem('become_becoming') || '';
+  const savedTime   = localStorage.getItem('become_time') || 'evening';
+
+  if (onboarded === 'true') {
+    // Returning user — go straight to home
+    state.dayNumber = savedDay;
+    state.shownUp   = savedShown;
+    state.obBecoming = savedBecoming;
+    state.obTime    = savedTime;
+
+    if (savedBecoming) document.getElementById('mirror-quote').textContent = savedBecoming;
+
+    const now = new Date();
+    document.getElementById('home-date').textContent =
+      now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
+    document.getElementById('home-day-badge').textContent = 'DAY ' + state.dayNumber;
+    document.getElementById('partner-day-badge').textContent = 'DAY ' + state.dayNumber;
+    updateStats();
+
+    const timeLabels = { morning:'MORNING · 6–9 AM', midday:'MIDDAY · 11 AM–1 PM', evening:'EVENING · 7–9 PM', night:'NIGHT · 9–11 PM' };
+    document.getElementById('window-pill').textContent = timeLabels[state.obTime] || 'EVENING · 7–9 PM';
+
+    goTo('screen-home');
+    document.getElementById('main-nav').style.display = 'flex';
+  } else {
+    // First-time user — show welcome screen (already active by default)
+    document.getElementById('home-date').textContent =
+      new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toUpperCase();
+  }
+})();
+
+// Persist to localStorage when onboarding completes
+const _origFinish = finishOnboard;
+finishOnboard = function() {
+  localStorage.setItem('become_onboarded', 'true');
+  localStorage.setItem('become_day', state.dayNumber);
+  localStorage.setItem('become_shown', state.shownUp);
+  localStorage.setItem('become_becoming', state.obBecoming);
+  localStorage.setItem('become_time', state.obTime);
+  _origFinish();
+};
+</script>
+</body>
+</html>
