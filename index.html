@@ -1252,7 +1252,10 @@
 <div class="screen" id="screen-home">
   <div class="topbar">
     <div class="logo">Be<span>come</span></div>
-    <div class="day-badge" id="home-day-badge">DAY 1</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="day-badge" id="home-day-badge">DAY 1</div>
+      <button onclick="resetApp()" style="background:none;border:none;font-family:var(--font-mono);font-size:9px;color:var(--white-faint);letter-spacing:0.1em;cursor:pointer;padding:0" title="Reset for new user">RESET</button>
+    </div>
   </div>
   <div class="home-inner">
     <div class="home-header">
@@ -1960,6 +1963,13 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── RESET (for new tester on same device) ──
+function resetApp() {
+  if (!confirm('Clear all data and start fresh? Use this to hand the app to a new tester.')) return;
+  localStorage.clear();
+  location.reload();
 }
 
 // ── LAUNCH LOGIC ──
